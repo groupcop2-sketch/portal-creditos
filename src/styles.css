@@ -8140,3 +8140,29 @@ body.light-theme .doc-uploader-actions .btn-secondary-ghost,
 }
 :root:not([data-theme='light']) .auth-split .link-subtle-small,
 :root:not([data-theme='light']) .auth-split .link-btn-text { color: #7dd3fc; }
+
+/* Proposals of new conditions waiting for the client (PropuestasPendientes). */
+.propuesta-card-list { display: grid; gap: 16px; margin-bottom: 24px; }
+.propuesta-card { border-left: 4px solid #f59e0b !important; color: var(--portal-text, inherit); }
+.propuesta-card header h3 { margin: 10px 0 6px; font-size: 1.2rem; }
+.propuesta-card header p { margin: 0; opacity: 0.8; }
+.propuesta-tabla { width: 100%; border-collapse: collapse; margin: 18px 0 10px; font-variant-numeric: tabular-nums; }
+.propuesta-tabla th, .propuesta-tabla td { padding: 10px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.25); text-align: right; }
+.propuesta-tabla thead th { font-size: 0.8rem; font-weight: 600; opacity: 0.7; }
+.propuesta-tabla th[scope="row"] { text-align: left; font-weight: 500; }
+.propuesta-tabla td:nth-child(2) { opacity: 0.7; }
+.propuesta-tabla .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.propuesta-total { margin: 8px 0; }
+.propuesta-nota { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: rgba(148, 163, 184, 0.12); }
+.propuesta-acciones { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+.propuesta-acciones button { min-height: 44px; padding: 10px 20px; }
+.propuesta-confirmar label { display: grid; gap: 6px; margin-top: 14px; font-size: 0.9rem; }
+.propuesta-confirmar textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--input-border); border-radius: 10px; background: transparent; color: inherit; font: inherit; }
+.portal-btn-danger { background: #b42318; border: 0; color: #fff; border-radius: 9999px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.portal-btn-danger:hover { background: #912018; }
+.propuesta-ok, .propuesta-error { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+.propuesta-ok { background: var(--feedback-success-bg); color: var(--feedback-success); border: 1px solid var(--feedback-success-border); }
+.propuesta-error { background: var(--feedback-error-bg); color: var(--feedback-error); border: 1px solid var(--feedback-error-border); }
+@media (max-width: 560px) { .propuesta-acciones { flex-direction: column-reverse; } .propuesta-acciones button { width: 100%; } }
+
+:root[data-theme='light'] .propuesta-card { border-left: 4px solid #f59e0b !important; }

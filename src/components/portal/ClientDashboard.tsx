@@ -9,6 +9,7 @@ import {
 import { DocumentoRostroUploader } from './DocumentoRostroUploader';
 import { MisDocumentosModal } from './MisDocumentosModal';
 import { DiditVerifyButton } from './DiditVerifyButton';
+import { PropuestasPendientes } from './PropuestasPendientes';
 
 interface ClientDashboardProps {
   cliente: PortalCliente;
@@ -165,6 +166,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
           </button>
         </div>
       )}
+
+      <PropuestasPendientes creditos={creditosData.creditos} token={token} formatMoney={formatMoney} onRespondida={() => { if (onRefreshSession) onRefreshSession(); }} />
 
       {/* 3. Metrics Summary Grid */}
       <section className="dashboard-metrics-grid">

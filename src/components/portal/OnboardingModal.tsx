@@ -130,7 +130,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   // Confirmations
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [aceptaHabeasData, setAceptaHabeasData] = useState(false);
-  const [showAmortization, setShowAmortization] = useState(false);
 
   // Sync initial data when modal opens
   useEffect(() => {
@@ -171,7 +170,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         setIsCustomCargo(false);
       }
       setErrorMessage('');
-      setShowAmortization(false);
       setConsecutivoGenerado('');
 
       api.obtenerConfigJumio()
@@ -187,8 +185,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const selectedProd = productos.find((p) => String(p.id) === idProductoCredito) || productos[0];
   const { simulation, error: simulationError, loading: simulationLoading } = useProductSimulation(selectedProd?.id, monto, plazo, isOpen);
   const cuotaEstimada = simulation?.resumen.cuotaEstimada;
-  const planAmortizacion = simulation?.plan ?? [];
-  const tasaMensual = simulation?.resumen.tasaMensual;
+  const minMonto = selectedProd?.montoMinimo || 1000000;
+  const maxMonto = selectedProd?.montoMaximo || 500000000;
+  const minPlazo = selectedProd?.plazoMinimo || 6;
+  const maxPlazo = selectedProd?.plazoMaximo || 60;
+  // Same as the home simulator: keep amount and term inside the chosen product's limits (also right after opening).
+  useEffect(() => {
+    setMonto(value => Math.min(maxMonto, Math.max(minMonto, value)));
+    setPlazo(value => Math.min(maxPlazo, Math.max(minPlazo, value)));
+  }, [isOpen, minMonto, maxMonto, minPlazo, maxPlazo]);
   if (!isOpen) return null;
 
   // Step Validation & Navigation
@@ -198,8 +203,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setErrorMessage('Por favor selecciona una línea de crédito.');
       return;
     }
-    if (monto < (selectedProd?.montoMinimo || 1000000) || monto > (selectedProd?.montoMaximo || 50000000)) {
-      setErrorMessage(`El monto debe estar entre ${formatMoney(selectedProd?.montoMinimo || 1000000)} y ${formatMoney(selectedProd?.montoMaximo || 50000000)}.`);
+    if (monto < (selectedProd?.montoMinimo || 1000000) || (selectedProd?.montoMaximo && monto > selectedProd.montoMaximo)) {
+      setErrorMessage(selectedProd?.montoMaximo ? `El monto debe estar entre ${formatMoney(selectedProd?.montoMinimo || 1000000)} y ${formatMoney(selectedProd.montoMaximo)}.` : `El monto mínimo es ${formatMoney(selectedProd?.montoMinimo || 1000000)}.`);
       return;
     }
     if (modalidad !== 'EFECTIVO') {
@@ -424,7 +429,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <span className="step-kicker">PASO 1 DE 4</span>
               <h2>Personaliza las condiciones de tu crédito</h2>
               {simulationError && <p role="alert">{simulationError}</p>}
-              {simulation && <p>Capital real financiado: <strong>{formatMoney(simulation.resumen.valorCredito)}</strong> | Cargos financiados: {formatMoney(simulation.resumen.cargosFinanciados)}</p>}
               <p>Elige el producto, monto y plazo para ajustar la cuota que mejor se adapte a tu nómina.</p>
             </div>
 
@@ -454,8 +458,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <input
                   type="range"
                   className="simulator-slider"
-                  min={selectedProd?.montoMinimo || 1000000}
-                  max={selectedProd?.montoMaximo || 50000000}
+                  min={minMonto}
+                  max={maxMonto}
                   step={500000}
                   value={monto}
                   onChange={(e) => setMonto(Number(e.target.value))}
@@ -471,9 +475,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <input
                   type="range"
                   className="simulator-slider"
-                  min={selectedProd?.plazoMinimo || 6}
-                  max={selectedProd?.plazoMaximo || 60}
-                  step={6}
+                  min={minPlazo}
+                  max={maxPlazo}
+                  step={1}
                   value={plazo}
                   onChange={(e) => setPlazo(Number(e.target.value))}
                 />
@@ -570,89 +574,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <strong>{simulation ? formatMoney(cuotaEstimada) : simulationLoading ? 'Calculando...' : '-'}</strong>
                 </div>
                 <div className="fee-col right">
-                  <span>Tasa fija mensual:</span>
-                  <strong className="text-success">
-                    {typeof tasaMensual === 'number'
-                      ? `${tasaMensual.toLocaleString('es-CO', { maximumFractionDigits: 3 })}% M.V.`
-                      : '-'}
-                  </strong>
+                  <span>Valor a desembolsar:</span>
+                  <strong className="text-success">{simulation ? formatMoney(simulation.resumen.valorDesembolso) : '-'}</strong>
                 </div>
               </div>
 
-              {/* Tabla de amortización — debajo del resumen de cuota */}
-              <div className="onboarding-amortization-panel">
-                <button
-                  type="button"
-                  className={`onboarding-amortization-toggle ${showAmortization ? 'open' : ''}`}
-                  onClick={() => setShowAmortization((prev) => !prev)}
-                  disabled={!simulation || planAmortizacion.length === 0}
-                  aria-expanded={showAmortization}
-                >
-                  <span className="oam-toggle-left">
-                    <span className="oam-toggle-icon" aria-hidden="true">📋</span>
-                    <span>
-                      <strong>Tabla de amortización</strong>
-                      <small>
-                        {simulation
-                          ? `${planAmortizacion.length} cuotas · Total a pagar ${formatMoney(simulation.resumen.totalPagar)}`
-                          : simulationLoading
-                            ? 'Calculando plan de pagos...'
-                            : 'Ajusta monto y plazo para ver el plan'}
-                      </small>
-                    </span>
-                  </span>
-                  <span className="oam-toggle-chevron" aria-hidden="true">{showAmortization ? '▲' : '▼'}</span>
-                </button>
-
-                {showAmortization && simulation && planAmortizacion.length > 0 && (
-                  <div className="onboarding-amortization-body">
-                    <div className="oam-summary-row">
-                      <div className="oam-summary-chip">
-                        <span>Intereses totales</span>
-                        <strong>{formatMoney(simulation.resumen.totalIntereses)}</strong>
-                      </div>
-                      <div className="oam-summary-chip">
-                        <span>Capital financiado</span>
-                        <strong>{formatMoney(simulation.resumen.valorCredito)}</strong>
-                      </div>
-                      <div className="oam-summary-chip">
-                        <span>Total a pagar</span>
-                        <strong>{formatMoney(simulation.resumen.totalPagar)}</strong>
-                      </div>
-                    </div>
-
-                    <div className="onboarding-amortization-table-wrap">
-                      <table className="onboarding-amortization-table">
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Saldo inicial</th>
-                            <th>Capital</th>
-                            <th>Interés</th>
-                            <th>Cuota</th>
-                            <th>Saldo final</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {planAmortizacion.map((row) => (
-                            <tr key={row.numero}>
-                              <td>{row.numero}</td>
-                              <td>{formatMoney(row.saldoInicial)}</td>
-                              <td>{formatMoney(row.capital)}</td>
-                              <td>{formatMoney(row.interes)}</td>
-                              <td>{formatMoney(row.cuota)}</td>
-                              <td>{formatMoney(row.saldoFinal)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <p className="oam-footnote">
-                      Valores estimados según la simulación actual. Pueden variar al radicar la solicitud.
-                    </p>
-                  </div>
-                )}
-              </div>
             </div>
 
             <div className="onboarding-actions-footer">
@@ -996,16 +922,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <span className="badge-prod-name">{selectedProd?.nombre || 'Libranza Libre Inversión'}</span>
                   <h3>Resumen Financiero</h3>
                 </div>
-                <div className="summary-header-rate">
-                  <span>Tasa fija</span>
-                  <strong>{simulation ? simulation.resumen.tasaMensual.toLocaleString('es-CO') + '% M.V.' : '-'}</strong>
-                </div>
               </div>
 
               <div className="summary-details-grid">
-                <div className="summary-item"><span className="s-label">Capital real financiado:</span><strong className="s-value">{simulation ? formatMoney(simulation.resumen.valorCredito) : '-'}</strong></div>
-                <div className="summary-item"><span className="s-label">Cargos financiados:</span><strong className="s-value">{simulation ? formatMoney(simulation.resumen.cargosFinanciados) : '-'}</strong></div>
-                <div className="summary-item"><span className="s-label">Desembolso neto:</span><strong className="s-value">{simulation ? formatMoney(simulation.resumen.valorDesembolso) : '-'}</strong></div>
+                <div className="summary-item"><span className="s-label">Cuota aproximada:</span><strong className="s-value">{simulation ? formatMoney(cuotaEstimada) : '-'}</strong></div>
+                <div className="summary-item"><span className="s-label">Valor a desembolsar:</span><strong className="s-value">{simulation ? formatMoney(simulation.resumen.valorDesembolso) : '-'}</strong></div>
                 <div className="summary-item">
                   <span className="s-label">Monto Solicitado:</span>
                   <strong className="s-value text-accent">{formatMoney(monto)}</strong>

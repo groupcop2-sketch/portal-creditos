@@ -49,7 +49,9 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
 
   // Dynamic limits based on selected product
   const minMonto = activeProduct?.montoMinimo || 1000000;
-  const maxMonto = activeProduct?.montoMaximo || 50000000;
+  // shortcut: a range input needs a max; products without a cap get a wide one, set a cap on the product to narrow it.
+  const sinTope = !activeProduct?.montoMaximo;
+  const maxMonto = activeProduct?.montoMaximo || 500000000;
   const minPlazo = activeProduct?.plazoMinimo || 6;
   const maxPlazo = activeProduct?.plazoMaximo || 60;
 
@@ -76,7 +78,7 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
   const handleSelectProduct = (prod: PortalProductoCredito) => {
     setSelectedProductId(prod.id);
     const pMinMonto = prod.montoMinimo || 1000000;
-    const pMaxMonto = prod.montoMaximo || 50000000;
+    const pMaxMonto = prod.montoMaximo || 500000000;
     const pMinPlazo = prod.plazoMinimo || 6;
     const pMaxPlazo = prod.plazoMaximo || 60;
     if (monto < pMinMonto) setMonto(pMinMonto);
@@ -171,10 +173,6 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
               <div className="simulator-title-group">
                 <span className="simulator-tag">SIMULADOR EN VIVO</span>
                 <h3>Configura tu préstamo</h3>
-              </div>
-              <div className="simulator-badge-tasa">
-                <span>Tasa fija</span>
-                <strong>{simulation ? simulation.resumen.tasaMensual.toLocaleString('es-CO') + '% M.V.' : '-'}</strong>
               </div>
             </div>
 
@@ -325,7 +323,7 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
 
               <div className="simulator-slider-bounds">
                 <span>{formatMoney(minMonto)}</span>
-                <span>{formatMoney(maxMonto)}</span>
+                <span>{sinTope ? 'Sin tope' : formatMoney(maxMonto)}</span>
               </div>
 
               {/* Quick Amount Chips */}
@@ -390,7 +388,7 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
               <div className="result-main-col">
                 <span className="result-kicker">Tu cuota mensual aproximada:</span>
                 <strong className="result-monthly-fee">{simulationLoading ? 'Calculando...' : simulation ? formatMoney(cuotaCalculada) : '-'}</strong>
-                <small className="result-note">Incluye capital, interés corriente y cargos configurados</small>
+                <small className="result-note">Valor aproximado; se confirma en el estudio del crédito</small>
               </div>
 
               <div className="result-stats-col">
@@ -403,20 +401,13 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
                   <strong>{plazo} cuotas</strong>
                 </div>
                 <div className="result-stat-item">
-                  <span>Desembolso neto:</span>
+                  <span>Valor a desembolsar:</span>
                   <strong className="text-success">{simulation ? formatMoney(simulation.resumen.valorDesembolso) : '-'}</strong>
                 </div>
               </div>
             </div>
 
             {simulationError && <p role="alert">{simulationError}</p>}
-            {simulation && <div className="result-stats-col">
-              <div className="result-stat-item"><span>Cargos financiados:</span><strong>{formatMoney(simulation.resumen.cargosFinanciados)}</strong></div>
-              <div className="result-stat-item"><span>Capital real del crédito:</span><strong>{formatMoney(simulation.resumen.valorCredito)}</strong></div>
-              {simulation.atributos.filter(a => a.sumaAlCredito || a.sumaALaCuota).map(a => <div className="result-stat-item" key={a.id}>
-                <span>{a.nombre}{a.tipoLimite === 'EDAD' ? ' (edades ' + a.minimo + '-' + a.maximo + ')' : ''}{a.sumaALaCuota ? ' (por cuota)' : ''}{a.aplicaIva ? ' (IVA incluido)' : ''}:</span><strong>{formatMoney(a.valorCalculado)}</strong>
-              </div>)}
-            </div>}
             {/* CTA Button */}
             <button
               type="button"

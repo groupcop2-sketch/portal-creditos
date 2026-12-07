@@ -926,7 +926,15 @@ export type PortalCreditosResponse = {
     estado: string;
     jumioEstado?: string;
     fecha: string;
+    propuesta: PropuestaCondiciones | null;
   }>;
+};
+
+/** New conditions proposed in the credit study; the client accepts or rejects them. */
+export type PropuestaCondiciones = {
+  id: number; monto: number; plazo: number; cuota: number; valorCredito: number;
+  montoAnterior: number; plazoAnterior: number; cuotaAnterior: number | null;
+  observacion: string | null; fecha: string;
 };
 
 const API_URL = import.meta.env.VITE_API_URL || "";
@@ -1169,6 +1177,8 @@ export const api = {
   completePortalLaborProfile: (token: string, body: unknown) =>
     request<PortalCliente>('/api/v1/portal/perfil-laboral', { method: 'PUT', body: JSON.stringify(body) }, token),
   listPortalProductos: (token: string) => request<PortalProductoCredito[]>('/api/v1/portal/productos', {}, token),
+  responderPropuesta: (token: string, creditoId: number, propuestaId: number, body: { acepta: boolean; comentario?: string | null }) =>
+    request<{ estado: string }>(`/api/v1/portal/creditos/${creditoId}/propuestas/${propuestaId}/respuesta`, { method: 'POST', body: JSON.stringify(body) }, token),
   listPortalCreditos: (token: string) => request<PortalCreditosResponse>('/api/v1/portal/creditos', {}, token),
   listSoportesCredito: (token: string, creditoId: number) =>
     request<PortalSoportesResponse>(`/api/v1/portal/creditos/${creditoId}/soportes`, {}, token),

@@ -6,12 +6,20 @@ import {
   type PortalCliente,
   type PortalProductoCredito
 } from '../../api';
-import { DocumentoRostroUploader } from './DocumentoRostroUploader';
+import { compressImageToBase64, DocumentoRostroUploader } from './DocumentoRostroUploader';
 
 type Modalidad = 'EFECTIVO' | 'COMPRA_CARTERA' | 'MIXTO';
 type CompraCartera = { entidad: string; valor: number; archivo: File | null };
 
-const MAX_ARCHIVO_BYTES = 8 * 1024 * 1024;
+// Vercel rejects request bodies over 4.5 MB (413); base64 adds ~33% and every certificate travels in the same request.
+const MAX_PDF_BYTES = 3 * 1024 * 1024;
+const MAX_IMAGEN_BYTES = 25 * 1024 * 1024;
+const MAX_BASE64_TOTAL = 4_000_000;
+/** Photos are resized to a light JPEG; PDFs go as they are. */
+async function archivoParaEnviar(file: File) {
+  if (!file.type.startsWith('image/')) return { nombre: file.name, mimeType: file.type, base64: await fileToBase64(file) };
+  return { nombre: file.name.replace(/\.[^.]+$/, '') + '.jpg', mimeType: 'image/jpeg', base64: await compressImageToBase64(file) };
+}
 const MODALIDADES: Array<{ value: Modalidad; label: string; hint: string }> = [
   { value: 'EFECTIVO', label: 'Efectivo', hint: 'Recibes todo el dinero en tu cuenta' },
   { value: 'COMPRA_CARTERA', label: 'Compra de cartera', hint: 'Pagamos tus deudas con otras entidades' },
@@ -216,9 +224,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         setErrorMessage(`Completa la deuda ${incompleta + 1}: entidad, valor a pagar y certificado de deuda.`);
         return;
       }
-      const grande = compras.find((item) => item.archivo && item.archivo.size > MAX_ARCHIVO_BYTES);
+      const grande = compras.find((item) => item.archivo && item.archivo.size > (item.archivo.type.startsWith('image/') ? MAX_IMAGEN_BYTES : MAX_PDF_BYTES));
       if (grande) {
-        setErrorMessage(`El certificado "${grande.archivo!.name}" supera 8 MB.`);
+        setErrorMessage(`El certificado "${grande.archivo!.name}" es muy pesado. Los PDF deben pesar menos de 3 MB.`);
         return;
       }
       if (modalidad === 'MIXTO' && totalCompras >= monto) {
@@ -306,7 +314,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           compras.map(async (item) => ({
             entidad: item.entidad.trim(),
             valor: item.valor,
-            archivo: { nombre: item.archivo!.name, mimeType: item.archivo!.type, base64: await fileToBase64(item.archivo!) }
+            archivo: await archivoParaEnviar(item.archivo!)
           }))
         ),
         // personal
@@ -329,6 +337,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         tieneEmbargos
       };
 
+      const pesoArchivos = payload.comprasCartera.reduce((total, item) => total + item.archivo.base64.length, 0);
+      if (pesoArchivos > MAX_BASE64_TOTAL) {
+        setErrorMessage('Los certificados de deuda pesan demasiado para enviarlos juntos. Usa PDF más livianos o fotos en lugar de escaneos pesados.');
+        return;
+      }
       const result = await onRegisterAndSubmit(payload);
 
       if (result.success) {

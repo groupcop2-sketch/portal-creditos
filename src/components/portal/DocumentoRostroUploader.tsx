@@ -21,7 +21,7 @@ interface ImageUploadSlot {
 /**
  * Resizes and compresses image to clean JPEG base64 to ensure fast transfer
  */
-function compressImageToBase64(file: File, maxWidth = 1600, quality = 0.85): Promise<string> {
+export function compressImageToBase64(file: File, maxWidth = 1600, quality = 0.85): Promise<string> {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {

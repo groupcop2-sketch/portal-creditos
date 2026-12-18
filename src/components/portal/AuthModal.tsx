@@ -6,11 +6,14 @@ import { bannerStyle, BrandMark, useBranding } from '../../branding';
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialMode?: 'login' | 'registro' | 'forgot';
+  initialMode?: 'login' | 'registro' | 'forgot' | 'reset';
   catalogs: PortalCatalogs;
   onLogin: (identificacion: string, password: string) => Promise<boolean>;
   onRegister: (data: any) => Promise<boolean>;
   onForgotPassword: (correo: string) => Promise<boolean>;
+  onResetPassword: (password: string) => Promise<unknown>;
+  /** Result of opening the activation link */
+  aviso?: { ok: boolean; texto: string } | null;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -20,12 +23,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   catalogs,
   onLogin,
   onRegister,
-  onForgotPassword
+  onForgotPassword,
+  onResetPassword,
+  aviso
 }) => {
-  const [mode, setMode] = useState<'login' | 'registro' | 'forgot'>(initialMode);
+  const [mode, setMode] = useState<'login' | 'registro' | 'forgot' | 'reset'>(initialMode);
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState(aviso && !aviso.ok ? aviso.texto : '');
+  const [successMessage, setSuccessMessage] = useState(aviso?.ok ? aviso.texto : '');
 
   // Login form
   const [loginIdentificacion, setLoginIdentificacion] = useState('');
@@ -57,6 +62,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Forgot form
   const [forgotCorreo, setForgotCorreo] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const branding = useBranding();
 
   useEffect(() => {
@@ -144,6 +151,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setSuccessMessage('Si tu correo está registrado, recibirás un enlace con instrucciones para restablecer tu contraseña.');
     } catch (err: any) {
       setErrorMessage(err.message || 'No se pudo procesar la solicitud.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      await onResetPassword(newPassword);
+      setNewPassword('');
+      setSuccessMessage('Tu contraseña fue cambiada y tu cuenta está activa. Ya puedes iniciar sesión.');
+      setMode('login');
+    } catch (err: any) {
+      setErrorMessage(err.message || 'No se pudo cambiar la contraseña.');
     } finally {
       setLoading(false);
     }
@@ -420,6 +443,48 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               >
                 Inicia sesión aquí
               </button>
+            </div>
+          </form>
+        )}
+
+        {/* ================= NEW PASSWORD (email link) ================= */}
+        {mode === 'reset' && (
+          <form className="auth-form animate-fadeIn" onSubmit={handleResetSubmit}>
+            <div className="auth-header-copy">
+              <h3 id="auth-title">Crea tu nueva contraseña</h3>
+              <p>Debe tener al menos 8 caracteres.</p>
+            </div>
+
+            <div className="form-field full-width">
+              <label className="field-label-bold" htmlFor="auth-new-pass">Nueva contraseña</label>
+              <div className="password-input-wrapper">
+                <input
+                  id="auth-new-pass"
+                  type={showNewPassword ? 'text' : 'password'}
+                  className="portal-input-text"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn-toggle-eye"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  aria-label={showNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showNewPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="portal-btn-primary full-width" disabled={loading}>
+              {loading ? 'Guardando…' : 'Guardar contraseña'}
+            </button>
+
+            <div className="auth-switch-note">
+              <button type="button" className="link-btn-text" onClick={() => { setMode('forgot'); setErrorMessage(''); }}>Solicitar un enlace nuevo</button>
             </div>
           </form>
         )}

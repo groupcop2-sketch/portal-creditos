@@ -173,7 +173,32 @@ export default function App() {
   });
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'registro' | 'forgot'>('login');
+  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'registro' | 'forgot' | 'reset'>('login');
+  const [resetToken, setResetToken] = useState('');
+  const [avisoCuenta, setAvisoCuenta] = useState<{ ok: boolean; texto: string } | null>(null);
+
+  // Links sent by email: ?confirm= activates the account, ?reset= opens the new password form.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const confirm = params.get('confirm');
+    const reset = params.get('reset');
+    if (!confirm && !reset) return;
+    window.history.replaceState(null, '', '/'); // the token must not stay in the address bar or the history
+    if (reset) {
+      setResetToken(reset);
+      setAuthInitialMode('reset');
+      setIsAuthOpen(true);
+      return;
+    }
+    api.confirmPortalEmail(confirm!)
+      .then(() => ({ ok: true, texto: 'Tu cuenta quedó activada. Ya puedes iniciar sesión con tu cédula o correo.' }))
+      .catch((error: Error) => ({ ok: false, texto: error.message || 'No se pudo activar la cuenta. Intenta abrir el enlace de nuevo.' }))
+      .then((aviso) => {
+        setAvisoCuenta(aviso);
+        setAuthInitialMode('login');
+        setIsAuthOpen(true);
+      });
+  }, []);
 
   // Currency Formatter
   const formatMoney = (val?: number | null) => {
@@ -260,6 +285,7 @@ export default function App() {
 
   // Handler: Open Auth Modal
   const handleOpenAuth = (mode: 'login' | 'registro' | 'forgot' = 'login') => {
+    setAvisoCuenta(null);
     setAuthInitialMode(mode);
     setIsAuthOpen(true);
   };
@@ -566,6 +592,8 @@ export default function App() {
         onLogin={handleLoginClient}
         onRegister={handleRegisterClient}
         onForgotPassword={handleForgotPassword}
+        onResetPassword={(password) => api.resetPortalPassword(resetToken, password)}
+        aviso={avisoCuenta}
       />}
     </div>
   );

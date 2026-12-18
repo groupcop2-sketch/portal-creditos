@@ -1168,7 +1168,7 @@ export const api = {
   loginPortalClient: (identificacion: string, password: string) =>
     request<PortalAuthResponse>('/api/v1/portal/login', { method: 'POST', body: JSON.stringify({ identificacion, password }) }),
   forgotPortalPassword: (correo: string) =>
-    request<{ sent: boolean; emailSent?: boolean; resetUrl?: string }>('/api/v1/portal/forgot-password', { method: 'POST', body: JSON.stringify({ correo }) }),
+    request<{ sent: boolean; emailSent?: boolean }>('/api/v1/portal/forgot-password', { method: 'POST', body: JSON.stringify({ correo }) }),
   resetPortalPassword: (token: string, password: string) =>
     request<{ updated: boolean }>('/api/v1/portal/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }),
   confirmPortalEmail: (token: string) =>

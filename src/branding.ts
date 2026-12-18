@@ -5,7 +5,10 @@ export type Branding = {
   colorPrimario: string;
   colorAcento: string;
   logoUrl: string | null;
+  /** Login screens */
   bannerUrl: string | null;
+  /** Header inside the app; without it the login banner is used */
+  bannerInternoUrl: string | null;
   urlPortal: string | null;
   correoSoporte: string | null;
   licenciaVigente: boolean;
@@ -21,6 +24,7 @@ export const DEFAULT_BRANDING: Branding = {
   colorAcento: '#0FB37E',
   logoUrl: null,
   bannerUrl: null,
+  bannerInternoUrl: null,
   urlPortal: null,
   correoSoporte: null,
   licenciaVigente: true
@@ -72,10 +76,10 @@ export function shade(hex: string, amount: number) {
 }
 
 /** The company's banner under a veil of its main color (white text goes on top). Undefined without banner: keep the default look. */
-export function bannerStyle(b: Branding): React.CSSProperties | undefined {
-  if (!b.bannerUrl) return undefined;
+export function bannerStyle(b: Branding, url = b.bannerUrl): React.CSSProperties | undefined {
+  if (!url) return undefined;
   const oscuro = shade(b.colorPrimario, -0.55);
-  return { background: `linear-gradient(100deg, ${oscuro}f2 20%, ${shade(b.colorPrimario, -0.3)}99), url("${API_URL}${b.bannerUrl}") center / cover no-repeat ${oscuro}` };
+  return { background: `linear-gradient(100deg, ${oscuro}f2 20%, ${shade(b.colorPrimario, -0.3)}99), url("${API_URL}${url}") center / cover no-repeat ${oscuro}` };
 }
 
 /** The client company's logo when configured, otherwise the NOMIA icon. */

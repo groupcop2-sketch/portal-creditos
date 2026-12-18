@@ -36,7 +36,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   onCompleteLaborProfile,
   formatMoney
 }) => {
-  const banner = bannerStyle(useBranding());
+  const branding = useBranding();
+  const banner = bannerStyle(branding, branding.bannerInternoUrl ?? branding.bannerUrl);
   const [cambiandoClave, setCambiandoClave] = useState(false);
   const [showLaborModal, setShowLaborModal] = useState(!cliente.perfilCompleto);
   const [showManualUploadModal, setShowManualUploadModal] = useState(false);

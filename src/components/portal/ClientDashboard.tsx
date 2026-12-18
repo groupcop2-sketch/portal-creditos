@@ -232,7 +232,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
             <div className="pipeline-jumio-banner">
               <div className="pj-content">
                 <span className="pj-badge">🛡️ Validación de Identidad Requerida</span>
-                <p>Tu crédito requiere validación de cédula y fotografía del rostro para avanzar al estudio de crédito.</p>
+                <p>Necesitamos tu cédula, una foto de tu rostro y tu certificado bancario para avanzar al estudio de crédito.</p>
               </div>
               <div className="pj-actions">
                 <DiditVerifyButton
@@ -247,7 +247,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
                   className="portal-btn-primary glow-pulse"
                   onClick={() => setShowManualUploadModal(true)}
                 >
-                  📷 Cargar Documento y Rostro ➔
+                  📷 Cargar documentos ➔
                 </button>
                 {hasJumioConfig && (
                   <button

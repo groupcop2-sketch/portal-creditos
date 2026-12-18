@@ -7226,14 +7226,6 @@ th {
   flex-wrap: wrap;
 }
 
-.onboarding-modal-card.doc-modal-card .s3-target-badge {
-  max-width: 100%;
-}
-
-.onboarding-modal-card.doc-modal-card .s3-target-badge code {
-  overflow-wrap: anywhere;
-}
-
 .doc-uploader-container {
   display: flex;
   flex-direction: column;
@@ -7306,6 +7298,10 @@ th {
   margin-top: 8px;
 }
 
+.doc-slots-grid:has(> :nth-child(4)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
 .doc-slot-card {
   background: rgba(30, 41, 59, 0.65);
   border: 1.5px dashed rgba(255, 255, 255, 0.18);
@@ -7375,6 +7371,28 @@ th {
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
+}
+
+.slot-certificado {
+  position: relative;
+}
+
+.slot-certificado .dropzone-text {
+  overflow-wrap: anywhere;
+}
+
+.slot-certificado input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.slot-certificado:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .slot-dropzone:hover {
@@ -7840,8 +7858,14 @@ body.light-theme .doc-uploader-actions .btn-secondary-ghost,
   white-space: nowrap;
 }
 
+.mis-docs.doc-modal-card {
+  max-width: 640px !important;
+  overflow-y: auto !important;
+  padding: 28px !important;
+}
+
 .mis-docs h2 {
-  margin: 0 0 6px;
+  margin: 0 40px 6px 0;
   font-size: 1.25rem;
 }
 

@@ -52,13 +52,31 @@ export function compressImageToBase64(file: File, maxWidth = 1600, quality = 0.8
   });
 }
 
+// Vercel rejects request bodies over 4.5 MB (413) and base64 adds ~33%: a PDF must stay under ~3 MB.
+// Photos are shrunk in the browser first, so they may start much larger.
+export const MAX_PDF_BYTES = 3 * 1024 * 1024;
+export const MAX_IMAGEN_BYTES = 25 * 1024 * 1024;
+
+export const fileToBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+
+export async function archivoParaEnviar(file: File) {
+  if (!file.type.startsWith('image/')) return { nombre: file.name, mimeType: file.type, base64: await fileToBase64(file) };
+  return { nombre: file.name.replace(/\.[^.]+$/, '') + '.jpg', mimeType: 'image/jpeg', base64: await compressImageToBase64(file) };
+}
+
 export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = ({
   creditoId,
   token,
   onSuccess,
   onCancel,
-  title = 'Carga Manual de Identidad y Biometría Facial',
-  subtitle = 'Sube las fotografías nítidas de tu cédula original y una foto de tu rostro para verificar tu identidad.',
+  title = 'Documentos de tu solicitud',
+  subtitle = 'Sube fotos claras de tu cédula original y una foto de tu rostro para verificar tu identidad.',
   showCancelButton = true
 }) => {
   const [frente, setFrente] = useState<ImageUploadSlot>({
@@ -84,21 +102,15 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [s3BucketArn, setS3BucketArn] = useState('arn:aws:s3:::s3-demo-financiera-009040764532-us-east-2-an');
-  const [isS3Active, setIsS3Active] = useState<boolean>(false);
+  const [pideCertificado, setPideCertificado] = useState(false);
+  const [certificado, setCertificado] = useState<File | null>(null);
+  const tokenCliente = token || localStorage.getItem('portal_client_token') || '';
 
   React.useEffect(() => {
-    api.obtenerConfigJumio(creditoId)
-      .then((cfg) => {
-        setIsS3Active(Boolean(cfg?.s3Activo));
-        if (cfg?.s3Arn) {
-          setS3BucketArn(cfg.s3Arn);
-        } else if (cfg?.s3Bucket) {
-          setS3BucketArn(`arn:aws:s3:::${cfg.s3Bucket}`);
-        }
-      })
-      .catch(() => {});
-  }, [creditoId]);
+    api.listSoportesCredito(tokenCliente, creditoId)
+      .then((r) => setPideCertificado(r.faltantes.some((item) => item.tipo === 'CERTIFICADO_BANCARIO')))
+      .catch(() => setErrorMessage('No pudimos consultar los documentos de tu solicitud. Cierra y vuelve a abrir esta ventana.'));
+  }, [creditoId, tokenCliente]);
 
   const inputFrenteRef = useRef<HTMLInputElement>(null);
   const inputReversoRef = useRef<HTMLInputElement>(null);
@@ -148,13 +160,24 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
       setErrorMessage('Debes adjuntar la fotografía frontal de tu rostro (selfie).');
       return;
     }
+    if (pideCertificado && !certificado) {
+      setErrorMessage('Adjunta el certificado bancario de la cuenta donde recibirás el dinero.');
+      return;
+    }
+    if (certificado && certificado.size > (certificado.type.startsWith('image/') ? MAX_IMAGEN_BYTES : MAX_PDF_BYTES)) {
+      setErrorMessage('El certificado bancario es muy pesado: usa un PDF de menos de 3 MB o una foto.');
+      return;
+    }
 
     setSubmitting(true);
     setErrorMessage('');
     setSuccessMessage('');
 
     try {
-      const effectiveToken = token || localStorage.getItem('portal_client_token') || '';
+      // First the certificate: uploading it again after a failure only replaces it.
+      if (certificado) {
+        await api.subirSoporteCredito(tokenCliente, creditoId, { tipo: 'CERTIFICADO_BANCARIO', archivo: await archivoParaEnviar(certificado) });
+      }
       const payload = {
         creditoId,
         documentoFrente: frente.base64,
@@ -162,14 +185,9 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
         fotoRostro: rostro.base64
       };
 
-      const res = await api.cargarDocumentosJumio(effectiveToken, payload);
+      const res = await api.cargarDocumentosJumio(tokenCliente, payload);
 
-      const isS3 = res?.almacenamiento === 'AWS_S3';
-      setSuccessMessage(
-        isS3
-          ? '¡Documentos y fotografía subidos exitosamente a AWS S3! Tu crédito ha avanzado a Estudio.'
-          : '¡Documentos y fotografía guardados exitosamente en Supabase (Base64)! Tu crédito ha avanzado a Estudio.'
-      );
+      setSuccessMessage('¡Recibimos tus documentos! Te avisaremos cuando los revisemos.');
       setTimeout(() => {
         onSuccess(res);
       }, 1200);
@@ -180,7 +198,7 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
     }
   };
 
-  const isFormValid = Boolean(frente.base64 && rostro.base64);
+  const isFormValid = Boolean(frente.base64 && rostro.base64 && (!pideCertificado || certificado));
 
   return (
     <div className="doc-uploader-container">
@@ -189,26 +207,6 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
         <div>
           <h3 className="doc-uploader-title">{title}</h3>
           <p className="doc-uploader-subtitle">{subtitle}</p>
-          <div
-            className="s3-target-badge"
-            style={{
-              marginTop: '6px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.78rem',
-              color: isS3Active ? '#38bdf8' : '#10b981',
-              background: isS3Active ? 'rgba(14, 165, 233, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-              border: `1px solid ${isS3Active ? 'rgba(56, 189, 248, 0.25)' : 'rgba(16, 185, 129, 0.25)'}`,
-              padding: '3px 10px',
-              borderRadius: '20px'
-            }}
-          >
-            <span>{isS3Active ? '☁️ Bucket S3:' : '⚡ Almacenamiento Supabase:'}</span>
-            <code style={{ fontSize: '0.75rem', color: isS3Active ? '#e0f2fe' : '#a7f3d0' }}>
-              {isS3Active ? s3BucketArn : 'Base64 Data URL (S3 Desactivado)'}
-            </code>
-          </div>
         </div>
       </div>
 
@@ -351,6 +349,27 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
               }}
             />
           </div>
+
+          {/* SLOT 4: CERTIFICADO BANCARIO */}
+          {pideCertificado && (
+            <div className={`doc-slot-card ${certificado ? 'has-file' : ''}`}>
+              <div className="slot-badge">
+                <span className="slot-number">4</span>
+                <strong>Certificado bancario *</strong>
+              </div>
+              <p className="slot-hint">De la cuenta a tu nombre donde recibirás el dinero. Lo descargas en la app de tu banco.</p>
+              <label className="slot-dropzone slot-certificado">
+                <span className="dropzone-icon" aria-hidden="true">{certificado ? '📄' : '🏦'}</span>
+                <span className="dropzone-text">{certificado ? certificado.name : 'Seleccionar archivo'}</span>
+                <small className="dropzone-sub">{certificado ? 'Toca para cambiarlo' : 'PDF o foto'}</small>
+                <input
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e) => { if (e.target.files?.[0]) { setCertificado(e.target.files[0]); setErrorMessage(''); } }}
+                />
+              </label>
+            </div>
+          )}
         </div>
 
         {/* Tips Box */}
@@ -386,7 +405,7 @@ export const DocumentoRostroUploader: React.FC<DocumentoRostroUploaderProps> = (
           className="portal-btn-primary glow-pulse"
           disabled={!isFormValid || submitting}
         >
-          {submitting ? 'Subiendo imágenes a AWS S3...' : 'Guardar y Subir a AWS S3 ➔'}
+          {submitting ? 'Enviando documentos…' : 'Enviar documentos ➔'}
         </button>
       </div>
     </div>

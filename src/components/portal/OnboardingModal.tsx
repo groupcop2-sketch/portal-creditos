@@ -6,33 +6,18 @@ import {
   type PortalCliente,
   type PortalProductoCredito
 } from '../../api';
-import { compressImageToBase64, DocumentoRostroUploader } from './DocumentoRostroUploader';
+import { archivoParaEnviar, DocumentoRostroUploader, MAX_IMAGEN_BYTES, MAX_PDF_BYTES } from './DocumentoRostroUploader';
 
 type Modalidad = 'EFECTIVO' | 'COMPRA_CARTERA' | 'MIXTO';
 type CompraCartera = { entidad: string; valor: number; archivo: File | null };
 
-// Vercel rejects request bodies over 4.5 MB (413); base64 adds ~33% and every certificate travels in the same request.
-const MAX_PDF_BYTES = 3 * 1024 * 1024;
-const MAX_IMAGEN_BYTES = 25 * 1024 * 1024;
+// Every certificate travels in the same request, which Vercel limits to 4.5 MB.
 const MAX_BASE64_TOTAL = 4_000_000;
-/** Photos are resized to a light JPEG; PDFs go as they are. */
-async function archivoParaEnviar(file: File) {
-  if (!file.type.startsWith('image/')) return { nombre: file.name, mimeType: file.type, base64: await fileToBase64(file) };
-  return { nombre: file.name.replace(/\.[^.]+$/, '') + '.jpg', mimeType: 'image/jpeg', base64: await compressImageToBase64(file) };
-}
 const MODALIDADES: Array<{ value: Modalidad; label: string; hint: string }> = [
   { value: 'EFECTIVO', label: 'Efectivo', hint: 'Recibes todo el dinero en tu cuenta' },
   { value: 'COMPRA_CARTERA', label: 'Compra de cartera', hint: 'Pagamos tus deudas con otras entidades' },
   { value: 'MIXTO', label: 'Mixto', hint: 'Pagamos tus deudas y el resto va a tu cuenta' }
 ];
-
-const fileToBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error(`No se pudo leer ${file.name}`));
-    reader.readAsDataURL(file);
-  });
 
 export interface OnboardingInitialData {
   monto: number;
@@ -1178,10 +1163,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <div className="manual-upload-wrapper animate-fadeIn">
                     {!hasJumioConfig && (
                       <div className="config-notice-banner">
-                        <span className="notice-icon">☁️</span>
+                        <span className="notice-icon">🪪</span>
                         <div>
-                          <strong>Validación Directa por Documentos (AWS S3)</strong>
-                          <p>Adjunta las fotografías de tu cédula y una selfie frontal. Las imágenes se respaldarán de forma segura en el bucket Amazon S3 para avanzar a Estudio de Crédito.</p>
+                          <strong>Validación de identidad</strong>
+                          <p>Adjunta las fotos de tu cédula y una selfie de frente. Con ellas pasamos tu solicitud a revisión.</p>
                         </div>
                       </div>
                     )}

@@ -98,6 +98,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [codigoVendedor, setCodigoVendedor] = useState('');
   const [modalidad, setModalidad] = useState<Modalidad>('EFECTIVO');
   const [compras, setCompras] = useState<CompraCartera[]>([]);
+  const [certificadoBancario, setCertificadoBancario] = useState<File | null>(null);
   const totalCompras = compras.reduce((sum, item) => sum + (item.valor || 0), 0);
 
   // In pure portfolio purchase the requested amount is exactly the sum of the debts.
@@ -293,6 +294,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setErrorMessage('Debes aceptar los términos y condiciones y el tratamiento de datos personales para continuar.');
       return;
     }
+    if (!certificadoBancario) {
+      setErrorMessage('Adjunta el certificado bancario de la cuenta donde recibirás el dinero.');
+      return;
+    }
+    if (certificadoBancario.size > (certificadoBancario.type.startsWith('image/') ? MAX_IMAGEN_BYTES : MAX_PDF_BYTES)) {
+      setErrorMessage('El certificado bancario es muy pesado: usa un PDF de menos de 3 MB o una foto.');
+      return;
+    }
 
     setLoading(true);
     setErrorMessage('');
@@ -317,6 +326,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             archivo: await archivoParaEnviar(item.archivo!)
           }))
         ),
+        certificadoBancario: await archivoParaEnviar(certificadoBancario),
         // personal
         idTipoIdentificacion: idTipoIdentificacion ? Number(idTipoIdentificacion) : defaultTipId,
         identificacion,
@@ -337,9 +347,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         tieneEmbargos
       };
 
-      const pesoArchivos = payload.comprasCartera.reduce((total, item) => total + item.archivo.base64.length, 0);
+      const pesoArchivos = payload.comprasCartera.reduce((total, item) => total + item.archivo.base64.length, payload.certificadoBancario.base64.length);
       if (pesoArchivos > MAX_BASE64_TOTAL) {
-        setErrorMessage('Los certificados de deuda pesan demasiado para enviarlos juntos. Usa PDF más livianos o fotos en lugar de escaneos pesados.');
+        setErrorMessage('Los certificados pesan demasiado para enviarlos juntos. Usa PDF más livianos o fotos en lugar de escaneos pesados.');
         return;
       }
       const result = await onRegisterAndSubmit(payload);
@@ -808,6 +818,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       type={showPassword ? 'text' : 'password'}
                       className="portal-input-text"
                       placeholder="Mínimo 8 caracteres"
+                      autoComplete="new-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
@@ -1057,6 +1068,19 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <strong className="s-value">{telefono}</strong>
                 </div>
               </div>
+            </div>
+
+            <div className="onboarding-certificado">
+              <strong>Certificado bancario *</strong>
+              <small>De la cuenta a tu nombre donde recibirás el dinero. PDF (máx. 3 MB) o foto.</small>
+              <label className={`compra-file ${certificadoBancario ? 'has-file' : ''}`}>
+                <input
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  onChange={(e) => setCertificadoBancario(e.target.files?.[0] ?? null)}
+                />
+                <span>{certificadoBancario ? certificadoBancario.name : 'Adjuntar certificado bancario'}</span>
+              </label>
             </div>
 
             {/* Legal Checkboxes */}

@@ -6,6 +6,8 @@ import {
   type PortalCreditosResponse,
   type PortalProductoCredito
 } from '../../api';
+import { bannerStyle, useBranding } from '../../branding';
+import { CambiarPasswordModal } from './CambiarPasswordModal';
 import { DocumentoRostroUploader } from './DocumentoRostroUploader';
 import { MisDocumentosModal } from './MisDocumentosModal';
 import { DiditVerifyButton } from './DiditVerifyButton';
@@ -34,6 +36,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   onCompleteLaborProfile,
   formatMoney
 }) => {
+  const banner = bannerStyle(useBranding());
+  const [cambiandoClave, setCambiandoClave] = useState(false);
   const [showLaborModal, setShowLaborModal] = useState(!cliente.perfilCompleto);
   const [showManualUploadModal, setShowManualUploadModal] = useState(false);
   const [docsCredito, setDocsCredito] = useState<{ id: number; consecutivo: string } | null>(null);
@@ -122,7 +126,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   return (
     <div className="client-dashboard-screen animate-fadeIn">
       {/* 1. Header Banner Card */}
-      <section className="dashboard-hero-banner">
+      {cambiandoClave && token && <CambiarPasswordModal token={token} onClose={() => setCambiandoClave(false)} />}
+      <section className={`dashboard-hero-banner ${banner ? 'con-banner' : ''}`} style={banner}>
         <div className="dashboard-hero-content">
           <div className="dashboard-avatar-big">
             <span>{getInitials(cliente.nombreCompleto)}</span>
@@ -134,6 +139,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
               <span className="meta-chip">🏢 Empresa: <strong>{cliente.empresa || 'Convenio activo'}</strong></span>
               <span className="meta-chip">🆔 Cédula: <strong>{cliente.identificacion}</strong></span>
               <span className="meta-chip">💼 Salario: <strong>{formatMoney(cliente.salario)}</strong></span>
+              {token && <button type="button" className="meta-chip meta-chip-btn" onClick={() => setCambiandoClave(true)}>🔑 Cambiar contraseña</button>}
             </div>
           </div>
         </div>

@@ -5,6 +5,7 @@ export type Branding = {
   colorPrimario: string;
   colorAcento: string;
   logoUrl: string | null;
+  bannerUrl: string | null;
   urlPortal: string | null;
   correoSoporte: string | null;
   licenciaVigente: boolean;
@@ -19,6 +20,7 @@ export const DEFAULT_BRANDING: Branding = {
   colorPrimario: '#12284D',
   colorAcento: '#0FB37E',
   logoUrl: null,
+  bannerUrl: null,
   urlPortal: null,
   correoSoporte: null,
   licenciaVigente: true
@@ -67,6 +69,13 @@ export function shade(hex: string, amount: number) {
   const mix = (c: number) => Math.round(amount < 0 ? c * (1 + amount) : c + (255 - c) * amount);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(mix);
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+/** The company's banner under a veil of its main color (white text goes on top). Undefined without banner: keep the default look. */
+export function bannerStyle(b: Branding): React.CSSProperties | undefined {
+  if (!b.bannerUrl) return undefined;
+  const oscuro = shade(b.colorPrimario, -0.55);
+  return { background: `linear-gradient(100deg, ${oscuro}f2 20%, ${shade(b.colorPrimario, -0.3)}99), url("${API_URL}${b.bannerUrl}") center / cover no-repeat ${oscuro}` };
 }
 
 /** The client company's logo when configured, otherwise the NOMIA icon. */

@@ -8166,3 +8166,12 @@ body.light-theme .doc-uploader-actions .btn-secondary-ghost,
 @media (max-width: 560px) { .propuesta-acciones { flex-direction: column-reverse; } .propuesta-acciones button { width: 100%; } }
 
 :root[data-theme='light'] .propuesta-card { border-left: 4px solid #f59e0b !important; }
+
+/* ---------- Company banner and bank certificate ---------- */
+.dashboard-hero-banner.con-banner :is(h2, .welcome-tag, .meta-chip, .meta-chip strong) { color: #ffffff; }
+.onboarding-certificado { display: grid; gap: 6px; margin: 16px 0; }
+.onboarding-certificado small { opacity: 0.8; }
+.meta-chip-btn { min-height: 0; cursor: pointer; box-shadow: none; font-weight: 600; }
+.clave-modal.onboarding-modal-card { max-width: 440px !important; }
+.clave-modal > :is(h2, p) { margin: 24px 56px 0 28px; }
+.clave-modal > .portal-btn-primary { margin: 20px 28px 28px; }

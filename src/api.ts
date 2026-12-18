@@ -892,7 +892,7 @@ export type PortalProductoCredito = {
   tasaMensual: number | null;
 };
 
-export type TipoSoportePortal = 'CEDULA_FRENTE' | 'CEDULA_REVERSO' | 'FOTO_ROSTRO' | 'CERTIFICADO_COMPRA_CARTERA';
+export type TipoSoportePortal = 'CEDULA_FRENTE' | 'CEDULA_REVERSO' | 'FOTO_ROSTRO' | 'CERTIFICADO_COMPRA_CARTERA' | 'CERTIFICADO_BANCARIO';
 
 export type PortalSoportesResponse = {
   modalidad: 'EFECTIVO' | 'COMPRA_CARTERA' | 'MIXTO';
@@ -1173,6 +1173,8 @@ export const api = {
     request<{ updated: boolean }>('/api/v1/portal/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }),
   confirmPortalEmail: (token: string) =>
     request<PortalCliente>('/api/v1/portal/confirm-email', { method: 'POST', body: JSON.stringify({ token }) }),
+  cambiarPasswordPortal: (token: string, body: { actual: string; nueva: string }) =>
+    request<{ updated: boolean }>('/api/v1/portal/cambiar-password', { method: 'POST', body: JSON.stringify(body) }, token),
   mePortal: (token: string) => request<PortalCliente>('/api/v1/portal/me', {}, token),
   completePortalLaborProfile: (token: string, body: unknown) =>
     request<PortalCliente>('/api/v1/portal/perfil-laboral', { method: 'PUT', body: JSON.stringify(body) }, token),

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BadgeCheck, Eye, EyeOff, FileSignature, ShieldCheck, Wallet, X } from 'lucide-react';
 import type { PortalCatalogs } from '../../api';
-import { BrandMark, useBranding } from '../../branding';
+import { bannerStyle, BrandMark, useBranding } from '../../branding';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -121,6 +121,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setSuccessMessage('¡Cuenta creada con éxito! Ya puedes iniciar sesión con tus credenciales.');
         setMode('login');
         setLoginIdentificacion(regIdentificacion);
+        // The next "Crear Cuenta" starts empty.
+        [setRegIdentificacion, setRegPrimerNombre, setRegSegundoNombre, setRegPrimerApellido, setRegSegundoApellido, setRegTelefono, setRegCorreo, setRegPassword].forEach((clear) => clear(''));
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'No se pudo crear la cuenta.');
@@ -155,7 +157,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </button>
 
         {/* Brand panel (hidden on phones) */}
-        <aside className="auth-brand" aria-hidden="true">
+        <aside className="auth-brand" style={bannerStyle(branding)} aria-hidden="true">
           <div className="auth-brand-top">
             <BrandMark branding={branding} className="auth-brand-mark" imgClassName="auth-brand-logo" />
             <div><strong>{branding.nombreComercial}</strong><span>Portal de clientes</span></div>
@@ -385,6 +387,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   type={showRegPassword ? 'text' : 'password'}
                   className="portal-input-text"
                   placeholder="Mínimo 8 caracteres"
+                  autoComplete="new-password"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   required

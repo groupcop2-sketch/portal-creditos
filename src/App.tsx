@@ -415,6 +415,7 @@ export default function App() {
         codigoVendedor: formData.codigoVendedor || '',
         modalidad: formData.modalidad || 'EFECTIVO',
         comprasCartera: formData.comprasCartera || [],
+        certificadoBancario: formData.certificadoBancario,
         aceptaTerminos: true
       });
 
@@ -535,9 +536,9 @@ export default function App() {
         }}
       />
 
-      {/* Onboarding Wizard Modal */}
-      <OnboardingModal
-        isOpen={isOnboardingOpen}
+      {/* Mounted only while open, so every opening starts with an empty form */}
+      {isOnboardingOpen && <OnboardingModal
+        isOpen
         onClose={() => setIsOnboardingOpen(false)}
         initialData={onboardingInitialData}
         catalogs={catalogs}
@@ -554,18 +555,18 @@ export default function App() {
         onCompletedBiometrics={() => {
           if (token) loadClientSession(token);
         }}
-      />
+      />}
 
       {/* Auth Modal (Login / Registro / Forgot) */}
-      <AuthModal
-        isOpen={isAuthOpen}
+      {isAuthOpen && <AuthModal
+        isOpen
         onClose={() => setIsAuthOpen(false)}
         initialMode={authInitialMode}
         catalogs={catalogs}
         onLogin={handleLoginClient}
         onRegister={handleRegisterClient}
         onForgotPassword={handleForgotPassword}
-      />
+      />}
     </div>
   );
 }

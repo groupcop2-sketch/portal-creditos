@@ -20,7 +20,8 @@ const TIPO_LABEL: Record<TipoSoportePortal, string> = {
   CEDULA_FRENTE: 'Cédula · frente',
   CEDULA_REVERSO: 'Cédula · reverso',
   FOTO_ROSTRO: 'Foto de tu rostro (selfie)',
-  CERTIFICADO_COMPRA_CARTERA: 'Certificado de deuda'
+  CERTIFICADO_COMPRA_CARTERA: 'Certificado de deuda',
+  CERTIFICADO_BANCARIO: 'Certificado bancario de tu cuenta'
 };
 
 const fileToBase64 = (file: File) =>

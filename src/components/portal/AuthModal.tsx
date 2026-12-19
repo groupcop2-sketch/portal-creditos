@@ -313,6 +313,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 Regístrate aquí
               </button>
             </div>
+            {branding.urlAdmin && (
+              <div className="auth-switch-note">
+                <span>¿Eres empresa o vendedor?</span>{' '}
+                <a className="link-btn-text" href={branding.urlAdmin}>Ingresa aquí</a>
+              </div>
+            )}
           </form>
         )}
 

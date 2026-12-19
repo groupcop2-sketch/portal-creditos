@@ -10,6 +10,8 @@ export type Branding = {
   /** Header inside the app; without it the login banner is used */
   bannerInternoUrl: string | null;
   urlPortal: string | null;
+  /** Login of companies and sellers */
+  urlAdmin: string | null;
   correoSoporte: string | null;
   licenciaVigente: boolean;
 };
@@ -26,6 +28,7 @@ export const DEFAULT_BRANDING: Branding = {
   bannerUrl: null,
   bannerInternoUrl: null,
   urlPortal: null,
+  urlAdmin: null,
   correoSoporte: null,
   licenciaVigente: true
 };

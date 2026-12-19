@@ -98,6 +98,7 @@ export const PortalFooter: React.FC<PortalFooterProps> = ({
                 <li><a href="#beneficios">Ventajas & Beneficios</a></li>
                 <li><a href="#requisitos" onClick={(e) => { e.preventDefault(); onOpenRequisitos?.(); }}>Requisitos para Postular</a></li>
                 <li><a href="#faq" onClick={(e) => { e.preventDefault(); onOpenPreguntas?.(); }}>Preguntas Frecuentes</a></li>
+                {branding.urlAdmin && <li><a href={branding.urlAdmin}>Empresas y vendedores</a></li>}
               </ul>
             </div>
 

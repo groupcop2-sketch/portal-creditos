@@ -632,7 +632,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           {planAmortizacion.map((row) => (
                             <tr key={row.numero}>
                               <td>{row.numero}</td>
-                              <td>{formatMoney(row.saldoInicial)}</td>
+                              {/* La primera fila muestra lo que pidió el cliente; el resto, el saldo financiado. */}
+                              <td>{formatMoney(row.numero === 1 ? monto : row.saldoInicial)}</td>
                               <td>{formatMoney(row.cuota)}</td>
                               <td>{formatMoney(row.capital)}</td>
                               <td>{formatMoney(row.interes)}</td>

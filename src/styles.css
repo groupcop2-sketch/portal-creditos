@@ -8199,3 +8199,9 @@ body.light-theme .doc-uploader-actions .btn-secondary-ghost,
 .onboarding-amortization-table { background: transparent; }
 .onboarding-fee-card { flex-wrap: wrap; gap: 12px; }
 .onboarding-fee-card strong { white-space: nowrap; }
+/* Phone: only the current step keeps its name, so the labels do not run into each other. */
+@media (max-width: 480px) { .stepper-node:not(.active) .node-label { display: none; } }
+@media (max-width: 480px) {
+  .onboarding-modal-overlay { padding: 0; }
+  .onboarding-modal-card { max-height: 100dvh !important; height: 100dvh; border-radius: 0 !important; }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "NOMIA · Portal de Créditos",
+  "short_name": "NOMIA Créditos",
+  "description": "Solicita y consulta tu crédito por libranza",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A1A33",
+  "theme_color": "#0A1A33",
+  "icons": [
+    { "src": "/nomia/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/nomia/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/nomia/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

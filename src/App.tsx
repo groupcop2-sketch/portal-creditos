@@ -14,7 +14,7 @@ import { PortalFooter } from './components/portal/PortalFooter';
 import { OnboardingModal, type OnboardingInitialData } from './components/portal/OnboardingModal';
 import { AuthModal } from './components/portal/AuthModal';
 import { ClientDashboard } from './components/portal/ClientDashboard';
-import { shade, useBranding } from './branding';
+import { aclarar, rgb, shade, useBranding } from './branding';
 
 export default function App() {
   // Theme state
@@ -28,11 +28,22 @@ export default function App() {
     localStorage.setItem('portal_theme', themeMode);
   }, [themeMode]);
 
-  // Company brand (Super Admin → Plataforma). Lightened in dark mode so it stays readable on dark surfaces.
+  // Company brand (Super Admin → Plataforma). Lightened as much as needed to stay readable on dark surfaces.
   const branding = useBranding();
   useEffect(() => {
     const root = document.documentElement.style;
-    const base = themeMode === 'dark' ? shade(branding.colorPrimario, 0.35) : branding.colorPrimario;
+    const oscuro = themeMode === 'dark';
+    const claro = aclarar(branding.colorPrimario, 0.3);
+    const base = oscuro ? claro : branding.colorPrimario;
+    const marca = oscuro ? aclarar(branding.colorPrimario, 0.12) : branding.colorPrimario;
+    root.setProperty('--portal-on-dark', claro);
+    root.setProperty('--portal-cyan', base);
+    root.setProperty('--portal-brand', marca);
+    root.setProperty('--portal-brand-soft', shade(marca, 0.12));
+    root.setProperty('--portal-brand-dark', shade(marca, -0.25));
+    root.setProperty('--portal-brand-rgb', rgb(marca));
+    root.setProperty('--portal-deep-rgb', rgb(shade(branding.colorPrimario, -0.7)));
+    root.setProperty('--portal-bg', oscuro ? shade(branding.colorPrimario, -0.78) : '#f8fafc');
     root.setProperty('--portal-primary', base);
     root.setProperty('--portal-primary-hover', shade(base, -0.15));
     root.setProperty('--color-primary', base);

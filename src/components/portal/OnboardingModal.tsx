@@ -14,7 +14,7 @@ type CompraCartera = { entidad: string; valor: number; archivo: File | null };
 // Every certificate travels in the same request, which Vercel limits to 4.5 MB.
 const MAX_BASE64_TOTAL = 4_000_000;
 const MODALIDADES: Array<{ value: Modalidad; label: string; hint: string }> = [
-  { value: 'EFECTIVO', label: 'Efectivo', hint: 'Recibes todo el dinero en tu cuenta' },
+  { value: 'EFECTIVO', label: 'Consignación', hint: 'Recibes todo el dinero en tu cuenta' },
   { value: 'COMPRA_CARTERA', label: 'Compra de cartera', hint: 'Pagamos tus deudas con otras entidades' },
   { value: 'MIXTO', label: 'Mixto', hint: 'Pagamos tus deudas y el resto va a tu cuenta' }
 ];
@@ -216,7 +216,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         return;
       }
       if (modalidad === 'MIXTO' && totalCompras >= monto) {
-        setErrorMessage('En mixto, la suma de las deudas debe ser menor al monto solicitado para que recibas una parte en efectivo.');
+        setErrorMessage('En mixto, la suma de las deudas debe ser menor al monto solicitado para que recibas una parte por consignación.');
         return;
       }
     }
@@ -559,7 +559,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <div className="compra-summary">
                     <span>Compra de cartera: <strong>{formatMoney(totalCompras)}</strong></span>
                     {modalidad === 'MIXTO' && (
-                      <span>Efectivo para ti: <strong>{formatMoney(Math.max(0, monto - totalCompras))}</strong></span>
+                      <span>Consignación a tu cuenta: <strong>{formatMoney(Math.max(0, monto - totalCompras))}</strong></span>
                     )}
                     {modalidad === 'COMPRA_CARTERA' && <small>El monto del crédito se ajusta a la suma de tus deudas.</small>}
                   </div>
@@ -604,7 +604,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <strong>Tabla de amortización</strong>
                       <small>
                         {simulation
-                          ? `${planAmortizacion.length} cuotas · Total a pagar ${formatMoney(simulation.resumen.totalPagar)}`
+                          ? `${planAmortizacion.length} cuotas · Préstamo solicitado ${formatMoney(monto)}`
                           : simulationLoading
                             ? 'Calculando plan de pagos...'
                             : 'Ajusta monto y plazo para ver el plan'}
@@ -616,30 +616,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
                 {showAmortization && simulation && planAmortizacion.length > 0 && (
                   <div className="onboarding-amortization-body">
-                    <div className="oam-summary-row">
-                      <div className="oam-summary-chip">
-                        <span>Intereses totales</span>
-                        <strong>{formatMoney(simulation.resumen.totalIntereses)}</strong>
-                      </div>
-                      <div className="oam-summary-chip">
-                        <span>Capital financiado</span>
-                        <strong>{formatMoney(simulation.resumen.valorCredito)}</strong>
-                      </div>
-                      <div className="oam-summary-chip">
-                        <span>Total a pagar</span>
-                        <strong>{formatMoney(simulation.resumen.totalPagar)}</strong>
-                      </div>
-                    </div>
-
                     <div className="onboarding-amortization-table-wrap">
                       <table className="onboarding-amortization-table">
                         <thead>
                           <tr>
                             <th>#</th>
                             <th>Saldo inicial</th>
+                            <th>Cuota</th>
                             <th>Capital</th>
                             <th>Interés</th>
-                            <th>Cuota</th>
                             <th>Saldo final</th>
                           </tr>
                         </thead>
@@ -648,9 +633,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             <tr key={row.numero}>
                               <td>{row.numero}</td>
                               <td>{formatMoney(row.saldoInicial)}</td>
+                              <td>{formatMoney(row.cuota)}</td>
                               <td>{formatMoney(row.capital)}</td>
                               <td>{formatMoney(row.interes)}</td>
-                              <td>{formatMoney(row.cuota)}</td>
                               <td>{formatMoney(row.saldoFinal)}</td>
                             </tr>
                           ))}

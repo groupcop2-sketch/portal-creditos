@@ -67,14 +67,14 @@ export const DiditVerifyButton: React.FC<DiditVerifyButtonProps> = ({
           justifyContent: 'center',
           gap: '8px',
           padding: '10px 18px',
-          background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+          background: 'linear-gradient(135deg, var(--portal-brand) 0%, var(--portal-brand-dark) 100%)',
           color: '#ffffff',
           border: 'none',
           borderRadius: '8px',
           fontSize: '14px',
           fontWeight: 600,
           cursor: loading ? 'not-allowed' : 'pointer',
-          boxShadow: '0 2px 4px rgba(2, 132, 199, 0.25)',
+          boxShadow: '0 2px 4px rgba(var(--portal-brand-rgb), 0.25)',
           transition: 'all 0.2s ease',
           opacity: loading ? 0.7 : 1
         }}
@@ -142,7 +142,7 @@ export const DiditVerifyButton: React.FC<DiditVerifyButtonProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'rgba(var(--portal-deep-rgb), 0.65)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'center',
@@ -172,7 +172,7 @@ export const DiditVerifyButton: React.FC<DiditVerifyButtonProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#0284c7'
+                  color: 'var(--portal-brand)'
                 }}
               >
                 <Lock size={20} />
@@ -218,7 +218,7 @@ export const DiditVerifyButton: React.FC<DiditVerifyButtonProps> = ({
                 onClick={handleStartVerification}
                 style={{
                   padding: '9px 18px',
-                  background: '#0284c7',
+                  background: 'var(--portal-brand)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '6px',

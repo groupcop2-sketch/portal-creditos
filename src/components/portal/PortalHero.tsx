@@ -1,6 +1,7 @@
 import { useProductSimulation } from './useProductSimulation';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import type { PortalProductoCredito } from '../../api';
+import { heroStyle, useBranding } from '../../branding';
 
 const getProductIcon = (name: string = '') => {
   const n = name.toLowerCase();
@@ -32,6 +33,7 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
   onStartOnboarding,
   formatMoney
 }) => {
+  const fondo = heroStyle(useBranding());
   // Simulator state
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
   const [monto, setMonto] = useState<number>(10000000);
@@ -104,7 +106,7 @@ export const PortalHero: React.FC<PortalHeroProps> = ({
   };
 
   return (
-    <section className="portal-hero" id="simulador">
+    <section className={fondo ? 'portal-hero con-banner' : 'portal-hero'} style={fondo} id="simulador">
       {/* Background glowing animated orbs */}
       <div className="hero-orb orb-primary" />
       <div className="hero-orb orb-accent" />

@@ -78,6 +78,25 @@ export function shade(hex: string, amount: number) {
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
 }
 
+const canales = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+export const rgb = (hex: string) => canales(hex).join(', ');
+
+/** Lightens a brand color until it reaches a minimum luminance (0-1), so it can be seen on a dark background. */
+export function aclarar(hex: string, minimo: number) {
+  const luminancia = (c: string) => canales(c).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  let color = hex;
+  for (let a = 0.05; a < 1 && luminancia(color) < minimo; a += 0.05) color = shade(hex, a);
+  return color;
+}
+
+/** The company's banner behind the home page: soft veil, so the logo in it stays visible. */
+export function heroStyle(b: Branding): React.CSSProperties | undefined {
+  if (!b.bannerUrl) return undefined;
+  const oscuro = shade(b.colorPrimario, -0.75);
+  return { background: `linear-gradient(${oscuro}40, ${oscuro}40 80%, ${oscuro}), url("${API_URL}${b.bannerUrl}") center / cover no-repeat ${oscuro}` };
+}
+
 /** The company's banner under a veil of its main color (white text goes on top). Undefined without banner: keep the default look. */
 export function bannerStyle(b: Branding, url = b.bannerUrl): React.CSSProperties | undefined {
   if (!url) return undefined;

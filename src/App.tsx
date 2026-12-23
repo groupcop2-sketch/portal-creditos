@@ -14,6 +14,7 @@ import { PortalFooter } from './components/portal/PortalFooter';
 import { OnboardingModal, type OnboardingInitialData } from './components/portal/OnboardingModal';
 import { AuthModal } from './components/portal/AuthModal';
 import { ClientDashboard } from './components/portal/ClientDashboard';
+import { CambiarPasswordModal } from './components/portal/CambiarPasswordModal';
 import { aclarar, rgb, shade, useBranding } from './branding';
 
 export default function App() {
@@ -57,6 +58,8 @@ export default function App() {
   // Auth & Client State
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('portal_client_token'));
   const [cliente, setCliente] = useState<PortalCliente | null>(null);
+  // The session opened by the registration itself goes on with the onboarding; the first real login asks for a new password.
+  const [recienRegistrado, setRecienRegistrado] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState<boolean>(true);
 
   // Data State
@@ -309,6 +312,7 @@ export default function App() {
         localStorage.setItem('portal_client_token', res.token);
         setToken(res.token);
         setCliente(res.cliente);
+        setRecienRegistrado(false);
         setIsAuthOpen(false);
         setIsOnboardingOpen(false);
 
@@ -335,6 +339,7 @@ export default function App() {
         localStorage.setItem('portal_client_token', res.token);
         setToken(res.token);
         setCliente(res.cliente);
+        setRecienRegistrado(true);
         setIsAuthOpen(false);
         setActiveView('dashboard');
         return true;
@@ -421,6 +426,7 @@ export default function App() {
           localStorage.setItem('portal_client_token', regRes.token);
           setToken(regRes.token);
           setCliente(regRes.cliente);
+          setRecienRegistrado(true);
         } else {
           throw new Error('No se pudo completar el registro de usuario');
         }
@@ -554,6 +560,10 @@ export default function App() {
           )
         )}
       </main>
+
+      {token && cliente?.debeCambiarPassword && !recienRegistrado && (
+        <CambiarPasswordModal obligatorio token={token} onClose={() => setCliente((c) => (c ? { ...c, debeCambiarPassword: false } : c))} />
+      )}
 
       {/* Footer */}
       <PortalFooter

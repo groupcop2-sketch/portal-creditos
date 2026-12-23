@@ -857,6 +857,8 @@ export type PortalCliente = {
   neto: number | null;
   tieneEmbargos: boolean;
   correoConfirmado: boolean;
+  /** First login after registration: the portal asks for a new password before anything else. */
+  debeCambiarPassword?: boolean;
   perfilCompleto: boolean;
   estado: string | null;
 };

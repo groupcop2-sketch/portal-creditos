@@ -107,7 +107,7 @@ export const PortalFooter: React.FC<PortalFooterProps> = ({
               <h5 className="portal-footer-heading">Transparencia</h5>
               <ul className="portal-footer-list">
                 <li><a href="#terminos" onClick={(e) => e.preventDefault()}><FileText size={14} /> Términos y Condiciones</a></li>
-                <li><a href="#privacidad" onClick={(e) => e.preventDefault()}><ShieldCheck size={14} /> Política de Tratamiento de Datos</a></li>
+                <li><a href="#politica-datos"><ShieldCheck size={14} /> Política de Tratamiento de Datos</a></li>
                 <li><a href="#tasas" onClick={(e) => e.preventDefault()}><Award size={14} /> Tasas de Interés y Tarifas</a></li>
                 <li><a href="#libranzas" onClick={(e) => e.preventDefault()}><Lock size={14} /> Marco Legal Ley 1527 Libranzas</a></li>
                 <li><a href="#pqrs" onClick={(e) => e.preventDefault()}><HelpCircle size={14} /> Radicación de PQRS</a></li>

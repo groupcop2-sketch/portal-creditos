@@ -58,6 +58,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [regTelefono, setRegTelefono] = useState('');
   const [regCorreo, setRegCorreo] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [regAutoriza, setRegAutoriza] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
 
   // Forgot form
@@ -109,6 +110,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMessage('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
+    if (!regAutoriza) {
+      setErrorMessage('Para crear tu cuenta debes autorizar el tratamiento de tus datos personales.');
+      return;
+    }
 
     setLoading(true);
     setErrorMessage('');
@@ -122,7 +127,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         segundoApellido: regSegundoApellido || null,
         telefono: regTelefono || null,
         correo: regCorreo,
-        password: regPassword
+        password: regPassword,
+        autorizaTratamiento: true
       });
       if (ok) {
         setSuccessMessage('¡Cuenta creada con éxito! Ya puedes iniciar sesión con tus credenciales.');
@@ -130,6 +136,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setLoginIdentificacion(regIdentificacion);
         // The next "Crear Cuenta" starts empty.
         [setRegIdentificacion, setRegPrimerNombre, setRegSegundoNombre, setRegPrimerApellido, setRegSegundoApellido, setRegTelefono, setRegCorreo, setRegPassword].forEach((clear) => clear(''));
+        setRegAutoriza(false);
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'No se pudo crear la cuenta.');
@@ -431,6 +438,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </div>
             </div>
+
+            <label className="checkbox-custom-row">
+              <input type="checkbox" checked={regAutoriza} onChange={(e) => setRegAutoriza(e.target.checked)} required />
+              <span>
+                Autorizo el tratamiento de mis datos personales, incluida la consulta en centrales de información crediticia, según la <a href="#politica-datos">Política de Tratamiento de Datos</a>.
+              </span>
+            </label>
 
             <button
               type="submit"

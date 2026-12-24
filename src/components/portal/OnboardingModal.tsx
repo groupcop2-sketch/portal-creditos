@@ -1063,7 +1063,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   onChange={(e) => setAceptaHabeasData(e.target.checked)}
                 />
                 <span>
-                  Autorizo el tratamiento de mis datos personales y la consulta ante centrales de información crediticia (TransUnion, Datacrédito) conforme a la <strong>Ley 1581 de 2012</strong>.
+                  Autorizo el tratamiento de mis datos personales y la consulta ante centrales de información crediticia (TransUnion, Datacrédito) conforme a la <a href="#politica-datos">Política de Tratamiento de Datos</a> y la <strong>Ley 1581 de 2012</strong>.
                 </span>
               </label>
 

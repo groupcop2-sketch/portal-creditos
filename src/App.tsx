@@ -4,8 +4,10 @@ import {
   type PortalCatalogs,
   type PortalCliente,
   type PortalCreditosResponse,
-  type PortalProductoCredito
+  type PortalProductoCredito,
+  type AutorizacionDatos
 } from './api';
+import { AutorizacionDatosModal, ENLACE_POLITICA, PoliticaDatosModal } from './components/portal/DatosPersonales';
 import { PortalHeader } from './components/portal/PortalHeader';
 import { PortalHero } from './components/portal/PortalHero';
 import { HowItWorksSection } from './components/portal/HowItWorksSection';
@@ -190,6 +192,20 @@ export default function App() {
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'registro' | 'forgot' | 'reset'>('login');
   const [resetToken, setResetToken] = useState('');
   const [avisoCuenta, setAvisoCuenta] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [verPolitica, setVerPolitica] = useState(() => window.location.hash === ENLACE_POLITICA);
+  const [autorizacion, setAutorizacion] = useState<AutorizacionDatos | null>(null);
+
+  useEffect(() => {
+    const alCambiar = () => setVerPolitica(window.location.hash === ENLACE_POLITICA);
+    window.addEventListener('hashchange', alCambiar);
+    return () => window.removeEventListener('hashchange', alCambiar);
+  }, []);
+
+  // Every signed-in client must have accepted the current data policy (Ley 1581).
+  useEffect(() => {
+    if (!token || !cliente?.id) { setAutorizacion(null); return; }
+    api.autorizacionDatos(token).then(setAutorizacion).catch(() => setAutorizacion(null));
+  }, [token, cliente?.id]);
 
   // Links sent by email: ?confirm= activates the account, ?reset= opens the new password form.
   useEffect(() => {
@@ -418,6 +434,8 @@ export default function App() {
           salario: formData.salario || '3500000',
           neto: formData.neto || formData.salario || '3000000',
           tieneEmbargos: Boolean(formData.tieneEmbargos),
+          // The onboarding form requires the data-treatment checkbox before it gets here.
+          autorizaTratamiento: true,
           idTipoIdentificacion: formData.idTipoIdentificacion ? Number(formData.idTipoIdentificacion) : defaultTipId
         });
 
@@ -459,7 +477,8 @@ export default function App() {
         modalidad: formData.modalidad || 'EFECTIVO',
         comprasCartera: formData.comprasCartera || [],
         certificadoBancario: formData.certificadoBancario,
-        aceptaTerminos: true
+        aceptaTerminos: true,
+        aceptaTratamientoDatos: true
       });
 
       // Refresh creditos list
@@ -563,6 +582,14 @@ export default function App() {
 
       {token && cliente?.debeCambiarPassword && !recienRegistrado && (
         <CambiarPasswordModal obligatorio token={token} onClose={() => setCliente((c) => (c ? { ...c, debeCambiarPassword: false } : c))} />
+      )}
+
+      {token && autorizacion && !autorizacion.vigente && (
+        <AutorizacionDatosModal token={token} autorizacion={autorizacion} onAceptada={() => setAutorizacion({ ...autorizacion, vigente: true })} onSalir={handleLogout} />
+      )}
+
+      {verPolitica && (
+        <PoliticaDatosModal onClose={() => { history.replaceState(null, '', window.location.pathname + window.location.search); setVerPolitica(false); }} />
       )}
 
       {/* Footer */}

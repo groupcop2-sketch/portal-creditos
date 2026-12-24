@@ -10,6 +10,8 @@ import { bannerStyle, useBranding } from '../../branding';
 import { CambiarPasswordModal } from './CambiarPasswordModal';
 import { DocumentoRostroUploader } from './DocumentoRostroUploader';
 import { MisDocumentosModal } from './MisDocumentosModal';
+import { MisCuotasModal } from './MisCuotasModal';
+import { MisDatosModal } from './DatosPersonales';
 import { DiditVerifyButton } from './DiditVerifyButton';
 import { PropuestasPendientes } from './PropuestasPendientes';
 
@@ -42,6 +44,8 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
   const [showLaborModal, setShowLaborModal] = useState(!cliente.perfilCompleto);
   const [showManualUploadModal, setShowManualUploadModal] = useState(false);
   const [docsCredito, setDocsCredito] = useState<{ id: number; consecutivo: string } | null>(null);
+  const [cuotasCredito, setCuotasCredito] = useState<{ id: number; consecutivo: string } | null>(null);
+  const [verMisDatos, setVerMisDatos] = useState(false);
   const [hasJumioConfig, setHasJumioConfig] = useState<boolean | null>(null);
   const [laborCodigoEmpresa, setLaborCodigoEmpresa] = useState(cliente.codigoEmpresa || '');
   const [laborCargo, setLaborCargo] = useState(cliente.cargo || '');
@@ -141,6 +145,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
               <span className="meta-chip">🆔 Cédula: <strong>{cliente.identificacion}</strong></span>
               <span className="meta-chip">💼 Salario: <strong>{formatMoney(cliente.salario)}</strong></span>
               {token && <button type="button" className="meta-chip meta-chip-btn" onClick={() => setCambiandoClave(true)}>🔑 Cambiar contraseña</button>}
+              {token && <button type="button" className="meta-chip meta-chip-btn" onClick={() => setVerMisDatos(true)}>🛡️ Mis datos personales</button>}
             </div>
           </div>
         </div>
@@ -340,6 +345,7 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
                   <th>Plazo</th>
                   <th>Estado</th>
                   <th>Documentos</th>
+                  <th>Cuotas</th>
                 </tr>
               </thead>
               <tbody>
@@ -363,6 +369,13 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
                       <button type="button" className="mis-docs-btn" disabled={!token} onClick={() => setDocsCredito({ id: c.id, consecutivo: c.consecutivo })}>
                         Ver / cargar
                       </button>
+                    </td>
+                    <td>
+                      {['DESEMBOLSADO', 'PAGADO'].includes(c.estado) ? (
+                        <button type="button" className="mis-docs-btn" disabled={!token} onClick={() => setCuotasCredito({ id: c.id, consecutivo: c.consecutivo })}>
+                          Ver cuotas
+                        </button>
+                      ) : '—'}
                     </td>
                   </tr>
                 ))}
@@ -531,6 +544,18 @@ export const ClientDashboard: React.FC<ClientDashboardProps> = ({
           consecutivo={docsCredito.consecutivo}
           formatMoney={formatMoney}
           onClose={() => setDocsCredito(null)}
+        />
+      )}
+
+      {verMisDatos && token && <MisDatosModal token={token} onClose={() => setVerMisDatos(false)} />}
+
+      {cuotasCredito && token && (
+        <MisCuotasModal
+          token={token}
+          creditoId={cuotasCredito.id}
+          consecutivo={cuotasCredito.consecutivo}
+          formatMoney={formatMoney}
+          onClose={() => setCuotasCredito(null)}
         />
       )}
 

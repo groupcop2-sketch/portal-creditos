@@ -911,6 +911,21 @@ export type PortalSoportesResponse = {
   }>;
 };
 
+export type PortalCuota = { numero: number; vence: string; valorCuota: number; mora: number; pagado: number; saldo: number; diasMora: number; estado: string };
+
+export type PortalCuotasResponse = {
+  resumen: { totalPorPagar: number; cuotasPendientes: number; valorVencido: number; cuotasVencidas: number; proxima: PortalCuota | null };
+  cuotas: PortalCuota[];
+};
+
+export type PoliticaDatos = { version: string; titulo: string; secciones: Array<{ titulo: string; parrafos: string[] }> };
+export type AutorizacionDatos = { vigente: boolean; version: string; fecha: string | null; texto: string };
+export type TipoSolicitudDatos = 'CONSULTA' | 'ACTUALIZACION' | 'RECTIFICACION' | 'SUPRESION' | 'REVOCATORIA';
+export type SolicitudDatos = {
+  id: number; tipo: TipoSolicitudDatos; tipoNombre: string; detalle: string; estado: 'RADICADA' | 'RESPONDIDA';
+  fechaLimite: string; respuesta: string | null; fechaRespuesta: string | null; fecha: string;
+};
+
 export type PortalCreditosResponse = {
   resumen: {
     activos: number;
@@ -1184,6 +1199,18 @@ export const api = {
   responderPropuesta: (token: string, creditoId: number, propuestaId: number, body: { acepta: boolean; comentario?: string | null }) =>
     request<{ estado: string }>(`/api/v1/portal/creditos/${creditoId}/propuestas/${propuestaId}/respuesta`, { method: 'POST', body: JSON.stringify(body) }, token),
   listPortalCreditos: (token: string) => request<PortalCreditosResponse>('/api/v1/portal/creditos', {}, token),
+  politicaDatos: () => request<PoliticaDatos>('/api/v1/portal/politica-datos'),
+  autorizacionDatos: (token: string) => request<AutorizacionDatos>('/api/v1/portal/autorizacion-datos', {}, token),
+  aceptarAutorizacionDatos: (token: string) => request<AutorizacionDatos>('/api/v1/portal/autorizacion-datos', { method: 'POST', body: JSON.stringify({ acepta: true }) }, token),
+  listSolicitudesDatos: (token: string) => request<SolicitudDatos[]>('/api/v1/portal/solicitudes-datos', {}, token),
+  crearSolicitudDatos: (token: string, body: { tipo: TipoSolicitudDatos; detalle: string }) =>
+    request<SolicitudDatos>('/api/v1/portal/solicitudes-datos', { method: 'POST', body: JSON.stringify(body) }, token),
+  listCuotasCredito: (token: string, creditoId: number) => request<PortalCuotasResponse>(`/api/v1/portal/creditos/${creditoId}/cuotas`, {}, token),
+  descargarPlanPagos: async (token: string, creditoId: number) => {
+    const response = await fetch(`${API_URL}/api/v1/portal/creditos/${creditoId}/plan-pagos`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!response.ok) throw new Error((await response.json().catch(() => null))?.message || 'No se pudo descargar el plan de pagos');
+    return response.blob();
+  },
   listSoportesCredito: (token: string, creditoId: number) =>
     request<PortalSoportesResponse>(`/api/v1/portal/creditos/${creditoId}/soportes`, {}, token),
   subirSoporteCredito: (

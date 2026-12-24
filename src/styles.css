@@ -8205,3 +8205,138 @@ body.light-theme .doc-uploader-actions .btn-secondary-ghost,
   .onboarding-modal-overlay { padding: 0; }
   .onboarding-modal-card { max-height: 100dvh !important; height: 100dvh; border-radius: 0 !important; }
 }
+
+/* ===== Mis cuotas ===== */
+.mis-cuotas.doc-modal-card {
+  max-width: 820px !important;
+}
+
+.mis-cuotas-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.mis-cuotas-resumen > div {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.mis-cuotas-resumen dt {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.mis-cuotas-resumen dd {
+  margin: 2px 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.mis-cuotas-resumen small {
+  opacity: 0.75;
+}
+
+.mis-cuotas-resumen .is-vencido {
+  border-color: color-mix(in srgb, var(--feedback-error) 45%, transparent);
+}
+
+.mis-cuotas-resumen .is-vencido dd {
+  color: var(--feedback-error);
+}
+
+.mis-cuotas-tabla {
+  max-height: 46vh;
+  overflow: auto;
+}
+
+.mis-cuotas-tabla td,
+.mis-cuotas-tabla th {
+  white-space: nowrap;
+}
+
+.cuota-pagada {
+  opacity: 0.6;
+}
+
+.cuota-en_mora .cuota-estado,
+.cuota-vencida .cuota-estado {
+  color: var(--feedback-error);
+  font-weight: 600;
+}
+
+.mis-cuotas-pdf {
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .mis-cuotas-resumen {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Datos personales (Ley 1581) ===== */
+.politica-overlay {
+  z-index: 1300;
+}
+
+.politica-datos h3 {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+}
+
+.politica-datos p {
+  margin: 0 0 8px;
+  line-height: 1.55;
+}
+
+.autorizacion-texto {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+
+.autorizacion-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.mis-datos-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mis-datos-form label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.mis-datos-form small {
+  opacity: 0.8;
+}
+
+.mis-datos-aviso {
+  color: var(--feedback-success);
+  font-weight: 600;
+}
+
+.mis-datos-lista {
+  margin-top: 8px;
+}
+
+.mis-datos-lista .mis-doc {
+  grid-template-columns: 1fr auto;
+}
+
+.mis-datos-respuesta {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
